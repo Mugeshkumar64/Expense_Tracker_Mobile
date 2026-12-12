@@ -16,7 +16,7 @@ namespace Expense_Tracker
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                    fonts.AddFont("fa-brands-400.ttf", "FontAwesomeBrands");
+                    fonts.AddFont("fa-brands-400.otf", "FontAwesomeBrands");
                     fonts.AddFont("fa-regular-400.otf", "FontAwesomeRegular");
                     fonts.AddFont("fa-solid-900.otf", "FontAwesomeSolid");
                 });
