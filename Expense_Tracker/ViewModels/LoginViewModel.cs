@@ -13,6 +13,7 @@ public class LoginViewModel : BaseViewModel
     private string _password = string.Empty;
     private string _fullName = string.Empty;
     private bool _isRegisterMode = false;
+    private bool _isPasswordHidden = true;
     private string _errorMessage = string.Empty;
 
     public string Email
@@ -71,6 +72,20 @@ public class LoginViewModel : BaseViewModel
 
     public bool IsSignInMode => !IsRegisterMode;
 
+    public bool IsPasswordHidden
+    {
+        get => _isPasswordHidden;
+        set
+        {
+            if (SetProperty(ref _isPasswordHidden, value))
+            {
+                OnPropertyChanged(nameof(PasswordToggleIcon));
+            }
+        }
+    }
+
+    public string PasswordToggleIcon => IsPasswordHidden ? "\uf06e" : "\uf070";
+
     public string SubmitButtonText => IsRegisterMode ? "Create Account" : "Sign In to Dashboard";
 
     public string ErrorMessage
@@ -95,6 +110,7 @@ public class LoginViewModel : BaseViewModel
 
     public ICommand SwitchToLoginCommand { get; }
     public ICommand SwitchToRegisterCommand { get; }
+    public ICommand TogglePasswordVisibilityCommand { get; }
     public ICommand SubmitCommand { get; }
 
     public LoginViewModel() : this(new ApiService(), new AuthManager())
@@ -109,6 +125,7 @@ public class LoginViewModel : BaseViewModel
 
         SwitchToLoginCommand = new Command(() => IsRegisterMode = false);
         SwitchToRegisterCommand = new Command(() => IsRegisterMode = true);
+        TogglePasswordVisibilityCommand = new Command(() => IsPasswordHidden = !IsPasswordHidden);
         SubmitCommand = new Command(async () => await ExecuteSubmitAsync(), () => IsNotBusy);
     }
 

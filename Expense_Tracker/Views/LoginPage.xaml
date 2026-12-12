@@ -78,8 +78,28 @@
                     <!-- Password Field -->
                     <VerticalStackLayout Spacing="6">
                         <Label Text="Password" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
-                        <Border BackgroundColor="{StaticResource Surface}" StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" Padding="12,4">
-                            <Entry Text="{Binding Password, Mode=TwoWay}" Placeholder="••••••••" IsPassword="True" TextColor="{StaticResource TextMain}" PlaceholderColor="{StaticResource TextDim}" />
+                        <Border BackgroundColor="{StaticResource Surface}" StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" Padding="12,4,6,4">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" VerticalOptions="Center">
+                                <Entry Grid.Column="0"
+                                       Text="{Binding Password, Mode=TwoWay}"
+                                       Placeholder="••••••••"
+                                       IsPassword="{Binding IsPasswordHidden}"
+                                       TextColor="{StaticResource TextMain}"
+                                       PlaceholderColor="{StaticResource TextDim}"
+                                       VerticalOptions="Center" />
+                                <Button Grid.Column="1"
+                                        Text="{Binding PasswordToggleIcon}"
+                                        FontFamily="FontAwesomeSolid"
+                                        FontSize="16"
+                                        TextColor="{StaticResource TextSub}"
+                                        BackgroundColor="Transparent"
+                                        BorderWidth="0"
+                                        Padding="0"
+                                        WidthRequest="44"
+                                        HeightRequest="44"
+                                        Command="{Binding TogglePasswordVisibilityCommand}"
+                                        SemanticProperties.Description="Toggle password visibility" />
+                            </Grid>
                         </Border>
                     </VerticalStackLayout>
 
