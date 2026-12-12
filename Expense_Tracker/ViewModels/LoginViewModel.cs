@@ -13,6 +13,7 @@ public class LoginViewModel : BaseViewModel
     private string _password = string.Empty;
     private string _fullName = string.Empty;
     private bool _isRegisterMode = false;
+    private bool _isPasswordHidden = true;
     private string _errorMessage = string.Empty;
 
     public string Email
@@ -71,6 +72,20 @@ public class LoginViewModel : BaseViewModel
 
     public bool IsSignInMode => !IsRegisterMode;
 
+    public bool IsPasswordHidden
+    {
+        get => _isPasswordHidden;
+        set
+        {
+            if (SetProperty(ref _isPasswordHidden, value))
+            {
+                OnPropertyChanged(nameof(PasswordToggleIcon));
+            }
+        }
+    }
+
+    public string PasswordToggleIcon => IsPasswordHidden ? "\uf06e" : "\uf070";
+
     public string SubmitButtonText => IsRegisterMode ? "Create Account" : "Sign In to Dashboard";
 
     public string ErrorMessage
@@ -87,14 +102,15 @@ public class LoginViewModel : BaseViewModel
 
     public bool HasError => !string.IsNullOrWhiteSpace(_errorMessage);
 
-    public Color TabSignInBgColor => IsSignInMode ? (Color)Application.Current!.Resources["AccentPrimary"] : Colors.Transparent;
-    public Color TabSignInTextColor => IsSignInMode ? Colors.White : (Color)Application.Current!.Resources["TextSub"];
+    public Color TabSignInBgColor => IsSignInMode ? (Color)Application.Current!.Resources["SurfaceCard"] : Colors.Transparent;
+    public Color TabSignInTextColor => IsSignInMode ? (Color)Application.Current!.Resources["AccentPrimary"] : (Color)Application.Current!.Resources["TextSub"];
 
-    public Color TabRegisterBgColor => IsRegisterMode ? (Color)Application.Current!.Resources["AccentPrimary"] : Colors.Transparent;
-    public Color TabRegisterTextColor => IsRegisterMode ? Colors.White : (Color)Application.Current!.Resources["TextSub"];
+    public Color TabRegisterBgColor => IsRegisterMode ? (Color)Application.Current!.Resources["SurfaceCard"] : Colors.Transparent;
+    public Color TabRegisterTextColor => IsRegisterMode ? (Color)Application.Current!.Resources["AccentPrimary"] : (Color)Application.Current!.Resources["TextSub"];
 
     public ICommand SwitchToLoginCommand { get; }
     public ICommand SwitchToRegisterCommand { get; }
+    public ICommand TogglePasswordVisibilityCommand { get; }
     public ICommand SubmitCommand { get; }
 
     public LoginViewModel() : this(new ApiService(), new AuthManager())
@@ -109,11 +125,13 @@ public class LoginViewModel : BaseViewModel
 
         SwitchToLoginCommand = new Command(() => IsRegisterMode = false);
         SwitchToRegisterCommand = new Command(() => IsRegisterMode = true);
+        TogglePasswordVisibilityCommand = new Command(() => IsPasswordHidden = !IsPasswordHidden);
         SubmitCommand = new Command(async () => await ExecuteSubmitAsync(), () => IsNotBusy);
     }
 
     private async Task ExecuteSubmitAsync()
     {
+        await Task.CompletedTask;
         if (IsBusy) return;
 
         var email = Email.Trim();
