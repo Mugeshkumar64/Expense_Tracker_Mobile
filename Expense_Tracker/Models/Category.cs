@@ -47,12 +47,47 @@ public class Category
         _ => "🏷️"
     };
 
-    public string IconTint => (Name.Length % 4) switch
+    public string FaIcon => GetFaIcon(Name);
+    public string IconTint => GetIconTint(Name);
+    public string IconAccentColor => GetIconAccentColor(Name);
+
+    public static string GetFaIcon(string? name)
+    {
+        var n = (name ?? string.Empty).ToLowerInvariant();
+        return n switch
+        {
+            var s when s.Contains("food") || s.Contains("dining") || s.Contains("restaurant") || s.Contains("eat") => "\uf2e7",
+            var s when s.Contains("grocer") || s.Contains("supermarket") => "\uf07a",
+            var s when s.Contains("coffee") || s.Contains("tea") => "\uf7b6",
+            var s when s.Contains("transport") || s.Contains("fuel") || s.Contains("bus") || s.Contains("cab") => "\uf207",
+            var s when s.Contains("travel") || s.Contains("flight") || s.Contains("trip") => "\uf072",
+            var s when s.Contains("shop") || s.Contains("cloth") || s.Contains("mall") => "\uf290",
+            var s when s.Contains("bill") || s.Contains("electric") || s.Contains("recharge") => "\uf0e7",
+            var s when s.Contains("rent") || s.Contains("home") || s.Contains("house") => "\uf015",
+            var s when s.Contains("health") || s.Contains("medic") || s.Contains("pharma") => "\uf484",
+            var s when s.Contains("entertain") || s.Contains("movie") || s.Contains("game") => "\uf008",
+            var s when s.Contains("salary") || s.Contains("wage") || s.Contains("income") => "\uf0b1",
+            var s when s.Contains("freelanc") || s.Contains("project") => "\uf109",
+            var s when s.Contains("business") || s.Contains("sales") => "\uf54e",
+            var s when s.Contains("invest") || s.Contains("dividend") => "\uf201",
+            _ => "\uf02b"
+        };
+    }
+
+    public static string GetIconTint(string? name) => ((name ?? string.Empty).Length % 4) switch
     {
         0 => "#EFF6FF",
         1 => "#FFF7ED",
         2 => "#ECFDF5",
         _ => "#F5F3FF"
+    };
+
+    public static string GetIconAccentColor(string? name) => ((name ?? string.Empty).Length % 4) switch
+    {
+        0 => "#2563EB",
+        1 => "#D97706",
+        2 => "#059669",
+        _ => "#7C3AED"
     };
 }
 

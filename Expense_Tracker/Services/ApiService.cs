@@ -1,4 +1,5 @@
-using System.Net.Http.Json;
+using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 using Expense_Tracker.Models;
 
@@ -13,28 +14,42 @@ public class ApiService : IApiService
 
     public string BaseUrl
     {
-        get => Preferences.Default.Get("ApiBaseUrl", DefaultBaseUrl);
+        get => NormalizeBaseUrl(Preferences.Default.Get("ApiBaseUrl", DefaultBaseUrl));
         set
         {
-            var url = value.Trim();
-            if (!url.EndsWith('/')) url += "/";
+            var url = NormalizeBaseUrl(value);
             Preferences.Default.Set("ApiBaseUrl", url);
             _httpClient.BaseAddress = new Uri(url);
+            Debug.WriteLine($"[API] Updated BaseUrl: {url}");
         }
+    }
+
+    private static string NormalizeBaseUrl(string value)
+    {
+        var url = value.Trim();
+        if (url.EndsWith("/index.html", StringComparison.OrdinalIgnoreCase))
+            url = url[..^"/index.html".Length];
+        else if (url.EndsWith("/swagger", StringComparison.OrdinalIgnoreCase))
+            url = url[..^"/swagger".Length];
+
+        if (!url.EndsWith('/')) url += "/";
+        return url;
     }
 
     public ApiService()
     {
+        var baseUrl = BaseUrl;
         _httpClient = new HttpClient
         {
-            BaseAddress = new Uri(BaseUrl),
-            Timeout = TimeSpan.FromSeconds(20)
+            BaseAddress = new Uri(baseUrl),
         };
 
         _jsonOptions = new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true
         };
+
+        Debug.WriteLine($"[API] Initialized ApiService with BaseUrl: {baseUrl}");
     }
 
     // Auth
@@ -167,73 +182,88 @@ public class ApiService : IApiService
         await PostEmptyAsync("api/settings/reset");
 
     // Internal HTTP Helpers
-    private async Task<ApiResponse<T>?> GetAsync<T>(string uri)
+    private Task<ApiResponse<T>?> GetAsync<T>(string uri) =>
+        SendAsync<T>(HttpMethod.Get, uri);
+
+    private Task<ApiResponse<TResponse>?> PostAsync<TRequest, TResponse>(string uri, TRequest request) =>
+        SendAsync<TResponse>(HttpMethod.Post, uri, request);
+
+    private Task<ApiResponse?> PostEmptyAsync(string uri) =>
+        SendNoDataAsync(HttpMethod.Post, uri);
+
+    private Task<ApiResponse<TResponse>?> PutAsync<TRequest, TResponse>(string uri, TRequest request) =>
+        SendAsync<TResponse>(HttpMethod.Put, uri, request);
+
+    private Task<ApiResponse?> DeleteAsync(string uri) =>
+        SendNoDataAsync(HttpMethod.Delete, uri);
+
+    private Task<ApiResponse<T>?> SendAsync<T>(HttpMethod method, string uri, object? request = null) =>
+        SendCoreAsync(method, uri, request, msg => new ApiResponse<T> { Success = false, Message = msg });
+
+    private Task<ApiResponse?> SendNoDataAsync(HttpMethod method, string uri, object? request = null) =>
+        SendCoreAsync(method, uri, request, msg => new ApiResponse { Success = false, Message = msg });
+
+    private async Task<TResult?> SendCoreAsync<TResult>(
+        HttpMethod method,
+        string uri,
+        object? request,
+        Func<string, TResult> createError)
+        where TResult : class
     {
+        var (content, error) = await ExecuteHttpAsync(method, uri, request);
+        if (error != null)
+        {
+            return createError($"Network error: {error.Message}");
+        }
+
         try
         {
-            var response = await _httpClient.GetAsync(uri);
-            var content = await response.Content.ReadAsStringAsync();
-            return JsonSerializer.Deserialize<ApiResponse<T>>(content, _jsonOptions);
+            return JsonSerializer.Deserialize<TResult>(content, _jsonOptions);
         }
         catch (Exception ex)
         {
-            return new ApiResponse<T> { Success = false, Message = $"Network error: {ex.Message}" };
+            Debug.WriteLine($"[API DESERIALIZE ERROR] {method.Method} {uri} -> {ex.Message}");
+            return createError($"Invalid server response: {ex.Message}");
         }
     }
 
-    private async Task<ApiResponse<TResponse>?> PostAsync<TRequest, TResponse>(string uri, TRequest request)
+    private async Task<(string Content, Exception? Error)> ExecuteHttpAsync(HttpMethod method, string uri, object? request = null)
     {
-        try
-        {
-            var response = await _httpClient.PostAsJsonAsync(uri, request, _jsonOptions);
-            var content = await response.Content.ReadAsStringAsync();
-            return JsonSerializer.Deserialize<ApiResponse<TResponse>>(content, _jsonOptions);
-        }
-        catch (Exception ex)
-        {
-            return new ApiResponse<TResponse> { Success = false, Message = $"Network error: {ex.Message}" };
-        }
-    }
+        var baseUrl = _httpClient.BaseAddress?.ToString() ?? BaseUrl;
+        var fullUrl = Uri.TryCreate(new Uri(baseUrl), uri, out var combined) ? combined.ToString() : $"{baseUrl}{uri}";
+        string? requestJson = request != null ? JsonSerializer.Serialize(request, _jsonOptions) : null;
 
-    private async Task<ApiResponse?> PostEmptyAsync(string uri)
-    {
-        try
-        {
-            var response = await _httpClient.PostAsync(uri, null);
-            var content = await response.Content.ReadAsStringAsync();
-            return JsonSerializer.Deserialize<ApiResponse>(content, _jsonOptions);
-        }
-        catch (Exception ex)
-        {
-            return new ApiResponse { Success = false, Message = $"Network error: {ex.Message}" };
-        }
-    }
+        Debug.WriteLine("==================================================");
+        Debug.WriteLine($"[API BASE URL] {baseUrl}");
+        Debug.WriteLine($"[API REQUEST]  {method.Method} {fullUrl}");
+        Debug.WriteLine($"[API PAYLOAD]  {requestJson ?? "<none>"}");
 
-    private async Task<ApiResponse<TResponse>?> PutAsync<TRequest, TResponse>(string uri, TRequest request)
-    {
         try
         {
-            var response = await _httpClient.PutAsJsonAsync(uri, request, _jsonOptions);
-            var content = await response.Content.ReadAsStringAsync();
-            return JsonSerializer.Deserialize<ApiResponse<TResponse>>(content, _jsonOptions);
-        }
-        catch (Exception ex)
-        {
-            return new ApiResponse<TResponse> { Success = false, Message = $"Network error: {ex.Message}" };
-        }
-    }
+            using var httpRequest = new HttpRequestMessage(method, uri);
+            if (requestJson != null)
+            {
+                httpRequest.Content = new StringContent(requestJson, Encoding.UTF8, "application/json");
+            }
 
-    private async Task<ApiResponse?> DeleteAsync(string uri)
-    {
-        try
-        {
-            var response = await _httpClient.DeleteAsync(uri);
+            using var response = await _httpClient.SendAsync(httpRequest);
             var content = await response.Content.ReadAsStringAsync();
-            return JsonSerializer.Deserialize<ApiResponse>(content, _jsonOptions);
+
+            Debug.WriteLine($"[API RESPONSE] {(int)response.StatusCode} {response.StatusCode} ({uri})");
+            Debug.WriteLine($"[API BODY]     {(string.IsNullOrWhiteSpace(content) ? "<empty>" : content)}");
+            Debug.WriteLine("==================================================");
+
+            return (content, null);
         }
         catch (Exception ex)
         {
-            return new ApiResponse { Success = false, Message = $"Network error: {ex.Message}" };
+            var detail = ex.InnerException != null
+                ? $"{ex.Message} ({ex.InnerException.GetType().Name}: {ex.InnerException.Message})"
+                : ex.Message;
+
+            Debug.WriteLine($"[API ERROR]    {method.Method} {fullUrl} -> {ex.GetType().Name}: {detail}");
+            Debug.WriteLine("==================================================");
+            return (string.Empty, new Exception(detail, ex));
         }
     }
 }

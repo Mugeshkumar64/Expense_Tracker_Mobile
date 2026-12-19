@@ -6,7 +6,10 @@ namespace Expense_Tracker.Views;
 public partial class CategoriesPage : ContentPage
 {
     private readonly IApiService _apiService;
+    private List<Category> _allCategories = new();
     private string? _currentType = null;
+    private string _popupSelectedType = "expense";
+    private bool _isSavingCategory = false;
 
     public CategoriesPage() : this(new ApiService())
     {
@@ -34,10 +37,11 @@ public partial class CategoriesPage : ContentPage
     {
         try
         {
-            var res = await _apiService.GetCategoriesAsync(type: _currentType);
+            var res = await _apiService.GetCategoriesAsync();
             if (res != null && res.Success && res.Data != null)
             {
-                CvCategories.ItemsSource = res.Data;
+                _allCategories = res.Data;
+                ApplyFiltersAndSummary();
             }
         }
         catch (Exception ex)
@@ -46,65 +50,261 @@ public partial class CategoriesPage : ContentPage
         }
     }
 
+    private void ApplyFiltersAndSummary()
+    {
+        var search = (TxtSearch.Text ?? string.Empty).Trim();
+
+        IEnumerable<Category> filtered = _allCategories;
+
+        if (!string.IsNullOrWhiteSpace(_currentType))
+        {
+            filtered = filtered.Where(c => c.Type.Equals(_currentType, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            filtered = filtered.Where(c => c.Name.Contains(search, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var filteredList = filtered.ToList();
+        CvCategories.ItemsSource = filteredList;
+
+        var totalVolume = filteredList.Sum(c => c.TotalAmount);
+        var expenseCount = _allCategories.Count(c => c.IsExpense);
+        var incomeCount = _allCategories.Count(c => !c.IsExpense);
+
+        LblCatCount.Text = filteredList.Count == 1 ? "1 category" : $"{filteredList.Count} categories";
+        LblTotalVolume.Text = $"₹{totalVolume:N0}";
+        LblExpenseCatSummary.Text = expenseCount == 1 ? "1 group" : $"{expenseCount} groups";
+        LblIncomeCatSummary.Text = incomeCount == 1 ? "1 group" : $"{incomeCount} groups";
+    }
+
+    private void OnSearchTextChanged(object sender, TextChangedEventArgs e)
+    {
+        BtnClearSearch.IsVisible = !string.IsNullOrEmpty(e.NewTextValue);
+        ApplyFiltersAndSummary();
+    }
+
+    private void OnClearSearchClicked(object sender, EventArgs e)
+    {
+        TxtSearch.Text = string.Empty;
+        BtnClearSearch.IsVisible = false;
+        ApplyFiltersAndSummary();
+    }
+
     private void OnFilterAllClicked(object sender, EventArgs e)
     {
         _currentType = null;
-        UpdateButtonStyles(BtnFilterAll);
-        _ = LoadCategoriesAsync();
+        UpdateFilterTabStyles(BtnFilterAll);
+        ApplyFiltersAndSummary();
     }
 
     private void OnFilterExpenseClicked(object sender, EventArgs e)
     {
         _currentType = "expense";
-        UpdateButtonStyles(BtnFilterExpense);
-        _ = LoadCategoriesAsync();
+        UpdateFilterTabStyles(BtnFilterExpense);
+        ApplyFiltersAndSummary();
     }
 
     private void OnFilterIncomeClicked(object sender, EventArgs e)
     {
         _currentType = "income";
-        UpdateButtonStyles(BtnFilterIncome);
-        _ = LoadCategoriesAsync();
+        UpdateFilterTabStyles(BtnFilterIncome);
+        ApplyFiltersAndSummary();
     }
 
-    private void UpdateButtonStyles(Button activeButton)
+    private void UpdateFilterTabStyles(Button activeButton)
     {
-        var accent = (Color)Application.Current!.Resources["AccentPrimary"];
-        var surface = (Color)Application.Current.Resources["SurfaceCard"];
+        var surfaceCard = (Color)Application.Current!.Resources["SurfaceCard"];
+        var accent = (Color)Application.Current.Resources["AccentPrimary"];
         var textSub = (Color)Application.Current.Resources["TextSub"];
 
-        BtnFilterAll.BackgroundColor = BtnFilterAll == activeButton ? accent : surface;
-        BtnFilterAll.TextColor = BtnFilterAll == activeButton ? Colors.White : textSub;
-
-        BtnFilterExpense.BackgroundColor = BtnFilterExpense == activeButton ? accent : surface;
-        BtnFilterExpense.TextColor = BtnFilterExpense == activeButton ? Colors.White : textSub;
-
-        BtnFilterIncome.BackgroundColor = BtnFilterIncome == activeButton ? accent : surface;
-        BtnFilterIncome.TextColor = BtnFilterIncome == activeButton ? Colors.White : textSub;
+        var tabs = new[] { BtnFilterAll, BtnFilterExpense, BtnFilterIncome };
+        foreach (var tab in tabs)
+        {
+            bool isActive = tab == activeButton;
+            tab.BackgroundColor = isActive ? surfaceCard : Colors.Transparent;
+            tab.TextColor = isActive ? accent : textSub;
+            tab.FontAttributes = isActive ? FontAttributes.Bold : FontAttributes.None;
+        }
     }
 
-    private async void OnAddCategoryClicked(object sender, EventArgs e)
+    private async void OnOpenAddPopupTapped(object sender, TappedEventArgs e)
     {
-        string name = await DisplayPromptAsync("New Category", "Enter category name:");
-        if (string.IsNullOrWhiteSpace(name)) return;
+        await OpenAddPopupAsync();
+    }
 
-        string typeChoice = await DisplayActionSheet("Category Type", "Cancel", null, "Expense", "Income");
-        if (typeChoice == "Cancel" || string.IsNullOrWhiteSpace(typeChoice)) return;
+    private async Task OpenAddPopupAsync()
+    {
+        TxtNewCategoryName.Text = string.Empty;
+        LblPopupError.IsVisible = false;
+        _popupSelectedType = string.Equals(_currentType, "income", StringComparison.OrdinalIgnoreCase)
+            ? "income"
+            : "expense";
 
-        var req = new CreateCategoryRequest
+        UpdatePopupTypeStyles();
+        UpdatePopupPreview();
+
+        AddCategoryPopupOverlay.Opacity = 0;
+        AddCategoryPopupCard.Scale = 0.92;
+        AddCategoryPopupOverlay.IsVisible = true;
+
+        await Task.WhenAll(
+            AddCategoryPopupOverlay.FadeTo(1, 180, Easing.CubicOut),
+            AddCategoryPopupCard.ScaleTo(1, 200, Easing.CubicOut)
+        );
+
+        TxtNewCategoryName.Focus();
+    }
+
+    private async void OnCloseAddPopupClicked(object sender, EventArgs e)
+    {
+        await CloseAddPopupAsync();
+    }
+
+    private async void OnBackdropTapped(object sender, TappedEventArgs e)
+    {
+        if (!_isSavingCategory)
         {
-            Name = name.Trim(),
-            Type = typeChoice.ToLowerInvariant()
-        };
-
-        var res = await _apiService.CreateCategoryAsync(req);
-        if (res != null && res.Success)
-        {
-            await LoadCategoriesAsync();
+            await CloseAddPopupAsync();
         }
-        else
+    }
+
+    private async Task CloseAddPopupAsync()
+    {
+        TxtNewCategoryName.Unfocus();
+
+        await Task.WhenAll(
+            AddCategoryPopupOverlay.FadeTo(0, 140, Easing.CubicIn),
+            AddCategoryPopupCard.ScaleTo(0.94, 140, Easing.CubicIn)
+        );
+
+        AddCategoryPopupOverlay.IsVisible = false;
+    }
+
+    private void OnPopupTypeExpenseClicked(object sender, EventArgs e)
+    {
+        _popupSelectedType = "expense";
+        UpdatePopupTypeStyles();
+        UpdatePopupPreview();
+    }
+
+    private void OnPopupTypeIncomeClicked(object sender, EventArgs e)
+    {
+        _popupSelectedType = "income";
+        UpdatePopupTypeStyles();
+        UpdatePopupPreview();
+    }
+
+    private void UpdatePopupTypeStyles()
+    {
+        var negative = (Color)Application.Current!.Resources["Negative"];
+        var positive = (Color)Application.Current.Resources["Positive"];
+        var textSub = (Color)Application.Current.Resources["TextSub"];
+
+        bool isExpense = _popupSelectedType == "expense";
+
+        BtnPopupTypeExpense.BackgroundColor = isExpense ? negative : Colors.Transparent;
+        BtnPopupTypeExpense.TextColor = isExpense ? Colors.White : textSub;
+        BtnPopupTypeExpense.FontAttributes = isExpense ? FontAttributes.Bold : FontAttributes.None;
+
+        BtnPopupTypeIncome.BackgroundColor = !isExpense ? positive : Colors.Transparent;
+        BtnPopupTypeIncome.TextColor = !isExpense ? Colors.White : textSub;
+        BtnPopupTypeIncome.FontAttributes = !isExpense ? FontAttributes.Bold : FontAttributes.None;
+
+        PreviewBadgeBorder.BackgroundColor = isExpense ? Color.FromArgb("#FFF1F2") : Color.FromArgb("#ECFDF5");
+        LblPreviewType.Text = isExpense ? "EXPENSE" : "INCOME";
+        LblPreviewType.TextColor = isExpense ? negative : positive;
+    }
+
+    private void OnNewCategoryNameChanged(object sender, TextChangedEventArgs e)
+    {
+        LblPopupError.IsVisible = false;
+        UpdatePopupPreview();
+    }
+
+    private void OnSuggestionChipClicked(object sender, EventArgs e)
+    {
+        if (sender is Button { CommandParameter: string param })
         {
-            await DisplayAlert("Error", res?.Message ?? "Could not create category.", "OK");
+            var parts = param.Split('|');
+            if (parts.Length >= 1)
+            {
+                TxtNewCategoryName.Text = parts[0];
+            }
+            if (parts.Length >= 2)
+            {
+                _popupSelectedType = parts[1];
+                UpdatePopupTypeStyles();
+            }
+            LblPopupError.IsVisible = false;
+            UpdatePopupPreview();
+        }
+    }
+
+    private void UpdatePopupPreview()
+    {
+        var name = (TxtNewCategoryName.Text ?? string.Empty).Trim();
+        var displayName = string.IsNullOrEmpty(name) ? "New Category" : name;
+
+        LblPreviewName.Text = displayName;
+        LblPreviewIcon.Text = Category.GetFaIcon(name);
+        PreviewIconBorder.BackgroundColor = Color.FromArgb(Category.GetIconTint(name));
+        LblPreviewIcon.TextColor = Color.FromArgb(Category.GetIconAccentColor(name));
+    }
+
+    private void OnPopupEntryCompleted(object sender, EventArgs e)
+    {
+        OnSaveCategoryClicked(sender, e);
+    }
+
+    private async void OnSaveCategoryClicked(object sender, EventArgs e)
+    {
+        if (_isSavingCategory) return;
+
+        var name = (TxtNewCategoryName.Text ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            LblPopupError.Text = "Please enter a category name.";
+            LblPopupError.IsVisible = true;
+            return;
+        }
+
+        _isSavingCategory = true;
+        BtnSaveCategory.IsEnabled = false;
+        BtnSaveCategory.Text = "Saving...";
+        LblPopupError.IsVisible = false;
+
+        try
+        {
+            var req = new CreateCategoryRequest
+            {
+                Name = name,
+                Type = _popupSelectedType
+            };
+
+            var res = await _apiService.CreateCategoryAsync(req);
+            if (res != null && res.Success)
+            {
+                await CloseAddPopupAsync();
+                await LoadCategoriesAsync();
+            }
+            else
+            {
+                LblPopupError.Text = res?.Message ?? "Could not create category.";
+                LblPopupError.IsVisible = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            LblPopupError.Text = $"Error: {ex.Message}";
+            LblPopupError.IsVisible = true;
+        }
+        finally
+        {
+            _isSavingCategory = false;
+            BtnSaveCategory.IsEnabled = true;
+            BtnSaveCategory.Text = "Save Category";
         }
     }
 

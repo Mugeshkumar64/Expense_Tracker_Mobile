@@ -6,65 +6,587 @@
              Title="Categories"
              BackgroundColor="{StaticResource BgBase}">
 
-    <Grid RowDefinitions="Auto,*" Padding="16,12">
+    <Grid>
+        <!-- Main Categories Layout -->
+        <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16,12,16,0">
 
-        <!-- Top Actions & Filter Row -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="8" Margin="0,0,0,12">
-            <Button x:Name="BtnFilterAll" Text="All" CornerRadius="10" HeightRequest="36" Padding="12,0"
-                    BackgroundColor="{StaticResource AccentPrimary}" TextColor="White" FontAttributes="Bold"
-                    Clicked="OnFilterAllClicked" />
-            <Button Grid.Column="1" x:Name="BtnFilterExpense" Text="Expense" CornerRadius="10" HeightRequest="36" Padding="12,0"
-                    BackgroundColor="{StaticResource SurfaceCard}" TextColor="{StaticResource TextSub}"
-                    Clicked="OnFilterExpenseClicked" />
-            <Button Grid.Column="2" x:Name="BtnFilterIncome" Text="Income" CornerRadius="10" HeightRequest="36" Padding="12,0"
-                    BackgroundColor="{StaticResource SurfaceCard}" TextColor="{StaticResource TextSub}"
-                    Clicked="OnFilterIncomeClicked" />
-            <Button Grid.Column="4" Text="＋ Add" CornerRadius="10" HeightRequest="36" Padding="14,0"
-                    BackgroundColor="{StaticResource AccentPrimary}" TextColor="White" FontAttributes="Bold"
-                    Clicked="OnAddCategoryClicked" />
+            <!-- Category Insights Hero Card (Midnight Navy) -->
+            <Border Grid.Row="0"
+                    BackgroundColor="{StaticResource HeroBg}"
+                    StrokeShape="RoundRectangle 22"
+                    Stroke="{StaticResource HeroBorder}"
+                    StrokeThickness="1"
+                    Padding="18,16"
+                    Margin="0,0,0,12">
+                <Border.Shadow>
+                    <Shadow Brush="#0F172A" Offset="0,8" Radius="18" Opacity="0.22" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                            <Label Text="&#xf02c;"
+                                   FontFamily="FontAwesomeSolid"
+                                   FontSize="11"
+                                   TextColor="#93C5FD"
+                                   VerticalOptions="Center" />
+                            <Label Text="CATEGORY INSIGHTS"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="#93C5FD"
+                                   CharacterSpacing="1"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        <Border Grid.Column="1"
+                                BackgroundColor="#1E293B"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 10"
+                                Padding="9,4">
+                            <Label x:Name="LblCatCount"
+                                   Text="0 categories"
+                                   TextColor="#E2E8F0"
+                                   FontSize="10"
+                                   FontAttributes="Bold" />
+                        </Border>
+                    </Grid>
+
+                    <Label x:Name="LblTotalVolume"
+                           Text="₹0"
+                           FontSize="30"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           Margin="0,2,0,0" />
+                    <Label Text="Combined tracked volume across categories"
+                           FontSize="11"
+                           TextColor="#94A3B8"
+                           Margin="0,0,0,6" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <!-- Expense Categories Mini Stat -->
+                        <Border Grid.Column="0"
+                                BackgroundColor="#1E293B"
+                                Stroke="{StaticResource HeroBorder}"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="10,8">
+                            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                                <Border WidthRequest="28" HeightRequest="28"
+                                        StrokeShape="RoundRectangle 8"
+                                        BackgroundColor="#2A1820"
+                                        StrokeThickness="0">
+                                    <Label Text="&#xe098;"
+                                           FontFamily="FontAwesomeSolid"
+                                           TextColor="#FDA4AF"
+                                           FontSize="12"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+                                <VerticalStackLayout Spacing="1">
+                                    <Label Text="EXPENSE"
+                                           FontSize="9"
+                                           FontAttributes="Bold"
+                                           TextColor="#94A3B8"
+                                           CharacterSpacing="0.5" />
+                                    <Label x:Name="LblExpenseCatSummary"
+                                           Text="0 groups"
+                                           FontSize="12"
+                                           FontAttributes="Bold"
+                                           TextColor="White" />
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                        </Border>
+
+                        <!-- Income Categories Mini Stat -->
+                        <Border Grid.Column="1"
+                                BackgroundColor="#1E293B"
+                                Stroke="{StaticResource HeroBorder}"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="10,8">
+                            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                                <Border WidthRequest="28" HeightRequest="28"
+                                        StrokeShape="RoundRectangle 8"
+                                        BackgroundColor="#122822"
+                                        StrokeThickness="0">
+                                    <Label Text="&#xe097;"
+                                           FontFamily="FontAwesomeSolid"
+                                           TextColor="#6EE7B7"
+                                           FontSize="12"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+                                <VerticalStackLayout Spacing="1">
+                                    <Label Text="INCOME"
+                                           FontSize="9"
+                                           FontAttributes="Bold"
+                                           TextColor="#94A3B8"
+                                           CharacterSpacing="0.5" />
+                                    <Label x:Name="LblIncomeCatSummary"
+                                           Text="0 groups"
+                                           FontSize="12"
+                                           FontAttributes="Bold"
+                                           TextColor="White" />
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Search Pill Bar -->
+            <Border Grid.Row="1"
+                    BackgroundColor="{StaticResource SurfaceCard}"
+                    StrokeShape="RoundRectangle 16"
+                    Stroke="{StaticResource Line}"
+                    StrokeThickness="1"
+                    Padding="14,2,8,2"
+                    Margin="0,0,0,10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                    <Label Grid.Column="0"
+                           Text="&#xf002;"
+                           FontFamily="FontAwesomeSolid"
+                           FontSize="14"
+                           TextColor="{StaticResource TextDim}"
+                           VerticalOptions="Center" />
+                    <Entry Grid.Column="1"
+                           x:Name="TxtSearch"
+                           Placeholder="Search categories..."
+                           TextColor="{StaticResource TextMain}"
+                           PlaceholderColor="{StaticResource TextDim}"
+                           TextChanged="OnSearchTextChanged" />
+                    <Button Grid.Column="2"
+                            x:Name="BtnClearSearch"
+                            Text="&#xf00d;"
+                            FontFamily="FontAwesomeSolid"
+                            FontSize="13"
+                            TextColor="{StaticResource TextDim}"
+                            BackgroundColor="Transparent"
+                            BorderWidth="0"
+                            WidthRequest="36"
+                            HeightRequest="36"
+                            MinimumWidthRequest="36"
+                            MinimumHeightRequest="36"
+                            Padding="0"
+                            IsVisible="False"
+                            Clicked="OnClearSearchClicked" />
+                </Grid>
+            </Border>
+
+            <!-- Modern Segmented Filter Tabs -->
+            <Border Grid.Row="2"
+                    BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 14"
+                    Stroke="{StaticResource Line}"
+                    StrokeThickness="1"
+                    Padding="4"
+                    Margin="0,0,0,12">
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                    <Button Grid.Column="0"
+                            x:Name="BtnFilterAll"
+                            Text="All"
+                            CornerRadius="10"
+                            HeightRequest="38"
+                            MinimumHeightRequest="38"
+                            Padding="0"
+                            BackgroundColor="{StaticResource SurfaceCard}"
+                            TextColor="{StaticResource AccentPrimary}"
+                            FontAttributes="Bold"
+                            Clicked="OnFilterAllClicked" />
+                    <Button Grid.Column="1"
+                            x:Name="BtnFilterExpense"
+                            Text="Expense"
+                            CornerRadius="10"
+                            HeightRequest="38"
+                            MinimumHeightRequest="38"
+                            Padding="0"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource TextSub}"
+                            FontAttributes="None"
+                            Clicked="OnFilterExpenseClicked" />
+                    <Button Grid.Column="2"
+                            x:Name="BtnFilterIncome"
+                            Text="Income"
+                            CornerRadius="10"
+                            HeightRequest="38"
+                            MinimumHeightRequest="38"
+                            Padding="0"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource TextSub}"
+                            FontAttributes="None"
+                            Clicked="OnFilterIncomeClicked" />
+                </Grid>
+            </Border>
+
+            <!-- Categories List -->
+            <RefreshView Grid.Row="3" x:Name="Refresher" Refreshing="OnRefreshing" RefreshColor="{StaticResource AccentPrimary}">
+                <CollectionView x:Name="CvCategories" Margin="0,0,0,84">
+                    <CollectionView.EmptyViewTemplate>
+                        <DataTemplate>
+                            <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="12" Padding="32,40">
+                                <Border WidthRequest="64" HeightRequest="64"
+                                        StrokeShape="RoundRectangle 20"
+                                        BackgroundColor="{StaticResource AccentSoft}"
+                                        Stroke="{StaticResource AccentBorder}"
+                                        StrokeThickness="1"
+                                        HorizontalOptions="Center">
+                                    <Label Text="&#xf02c;"
+                                           FontFamily="FontAwesomeSolid"
+                                           FontSize="26"
+                                           TextColor="{StaticResource AccentPrimary}"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+                                <Label Text="No categories found"
+                                       FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource TextMain}"
+                                       HorizontalOptions="Center" />
+                                <Label Text="Create custom categories to organize your spending and income."
+                                       FontSize="12"
+                                       TextColor="{StaticResource TextDim}"
+                                       HorizontalTextAlignment="Center"
+                                       MaximumWidthRequest="260" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.EmptyViewTemplate>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Category">
+                            <Border BackgroundColor="{StaticResource SurfaceCard}"
+                                    StrokeShape="RoundRectangle 18"
+                                    Stroke="{StaticResource Line}"
+                                    StrokeThickness="1"
+                                    Padding="14,12"
+                                    Margin="0,0,0,10">
+                                <Grid ColumnDefinitions="46,*,Auto,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                                    <!-- Category Squircle Icon -->
+                                    <Border Grid.Column="0"
+                                            WidthRequest="46"
+                                            HeightRequest="46"
+                                            StrokeShape="RoundRectangle 14"
+                                            BackgroundColor="{Binding IconTint}"
+                                            StrokeThickness="0"
+                                            VerticalOptions="Center">
+                                        <Label Text="{Binding FaIcon}"
+                                               FontFamily="FontAwesomeSolid"
+                                               FontSize="18"
+                                               TextColor="{Binding IconAccentColor}"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+
+                                    <!-- Category Title & Count -->
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+                                        <Label Text="{Binding Name}"
+                                               TextColor="{StaticResource TextMain}"
+                                               FontSize="15"
+                                               FontAttributes="Bold"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding EntriesSummary}"
+                                               TextColor="{StaticResource TextDim}"
+                                               FontSize="11" />
+                                    </VerticalStackLayout>
+
+                                    <!-- Total & Type Pill -->
+                                    <VerticalStackLayout Grid.Column="2" HorizontalOptions="End" VerticalOptions="Center" Spacing="4">
+                                        <Label Text="{Binding FormattedTotal}"
+                                               TextColor="{StaticResource TextMain}"
+                                               FontAttributes="Bold"
+                                               FontSize="15"
+                                               HorizontalOptions="End" />
+                                        <Border BackgroundColor="{Binding BadgeBgColor}"
+                                                StrokeShape="RoundRectangle 8"
+                                                Padding="8,2"
+                                                HorizontalOptions="End"
+                                                StrokeThickness="0">
+                                            <Label Text="{Binding Type}"
+                                                   TextColor="{Binding BadgeColor}"
+                                                   FontSize="10"
+                                                   FontAttributes="Bold"
+                                                   TextTransform="Uppercase" />
+                                        </Border>
+                                    </VerticalStackLayout>
+
+                                    <!-- Delete Button -->
+                                    <Button Grid.Column="3"
+                                            Text="&#xf2ed;"
+                                            FontFamily="FontAwesomeSolid"
+                                            BackgroundColor="{StaticResource NegativeSoft}"
+                                            TextColor="{StaticResource Negative}"
+                                            FontSize="13"
+                                            CornerRadius="10"
+                                            WidthRequest="36"
+                                            HeightRequest="36"
+                                            MinimumWidthRequest="36"
+                                            MinimumHeightRequest="36"
+                                            Padding="0"
+                                            VerticalOptions="Center"
+                                            Clicked="OnDeleteCategoryClicked"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <!-- Floating Action Pill (+ New Category) -->
+            <Border Grid.Row="3"
+                    BackgroundColor="{StaticResource AccentPrimary}"
+                    StrokeShape="RoundRectangle 24"
+                    StrokeThickness="0"
+                    HeightRequest="48"
+                    Padding="18,0"
+                    HorizontalOptions="End"
+                    VerticalOptions="End"
+                    Margin="0,0,0,18">
+                <Border.Shadow>
+                    <Shadow Brush="#2563EB" Offset="0,6" Radius="16" Opacity="0.35" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnOpenAddPopupTapped" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                    <Label Text="&#xf067;"
+                           FontFamily="FontAwesomeSolid"
+                           FontSize="14"
+                           TextColor="White"
+                           VerticalOptions="Center" />
+                    <Label Text="New Category"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
         </Grid>
 
-        <!-- Categories List -->
-        <RefreshView Grid.Row="1" x:Name="Refresher" Refreshing="OnRefreshing" RefreshColor="{StaticResource AccentPrimary}">
-            <CollectionView x:Name="CvCategories">
-                <CollectionView.EmptyViewTemplate>
-                    <DataTemplate>
-                        <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="10" Padding="30">
-                            <Label Text="🏷️" FontSize="36" HorizontalOptions="Center" />
-                            <Label Text="No categories found" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextMain}" HorizontalOptions="Center" />
+        <!-- Trending Add Category Popup Overlay -->
+        <Grid x:Name="AddCategoryPopupOverlay"
+              IsVisible="False"
+              Opacity="0"
+              BackgroundColor="#730F172A"
+              InputTransparent="False">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnBackdropTapped" />
+            </Grid.GestureRecognizers>
+
+            <Border x:Name="AddCategoryPopupCard"
+                    BackgroundColor="{StaticResource SurfaceCard}"
+                    StrokeShape="RoundRectangle 26"
+                    Stroke="{StaticResource Line}"
+                    StrokeThickness="1"
+                    Padding="22"
+                    Margin="18,0"
+                    MaximumWidthRequest="400"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Center">
+                <Border.Shadow>
+                    <Shadow Brush="#0F172A" Offset="0,16" Radius="28" Opacity="0.24" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer />
+                </Border.GestureRecognizers>
+
+                <VerticalStackLayout Spacing="16">
+
+                    <!-- Popup Header -->
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                        <Border Grid.Column="0"
+                                WidthRequest="44"
+                                HeightRequest="44"
+                                StrokeShape="RoundRectangle 14"
+                                BackgroundColor="{StaticResource AccentSoft}"
+                                Stroke="{StaticResource AccentBorder}"
+                                StrokeThickness="1">
+                            <Label Text="&#xf65e;"
+                                   FontFamily="FontAwesomeSolid"
+                                   FontSize="18"
+                                   TextColor="{StaticResource AccentPrimary}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                            <Label Text="Create Category"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextMain}" />
+                            <Label Text="Organize expenses &amp; income cleanly"
+                                   FontSize="11"
+                                   TextColor="{StaticResource TextDim}" />
                         </VerticalStackLayout>
-                    </DataTemplate>
-                </CollectionView.EmptyViewTemplate>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Category">
-                        <Border BackgroundColor="{StaticResource SurfaceCard}" StrokeShape="RoundRectangle 16" Stroke="{StaticResource Line}" Padding="16" Margin="0,0,0,10">
-                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
-                                <Border Grid.Column="0" WidthRequest="42" HeightRequest="42" StrokeShape="RoundRectangle 12" BackgroundColor="{Binding IconTint}" StrokeThickness="0" VerticalOptions="Center">
-                                    <Label Text="{Binding Icon}" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center" />
-                                </Border>
+                        <Button Grid.Column="2"
+                                Text="&#xf00d;"
+                                FontFamily="FontAwesomeSolid"
+                                FontSize="14"
+                                TextColor="{StaticResource TextSub}"
+                                BackgroundColor="{StaticResource Surface}"
+                                CornerRadius="10"
+                                WidthRequest="36"
+                                HeightRequest="36"
+                                MinimumWidthRequest="36"
+                                MinimumHeightRequest="36"
+                                Padding="0"
+                                Clicked="OnCloseAddPopupClicked" />
+                    </Grid>
 
-                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                                    <Label Text="{Binding Name}" TextColor="{StaticResource TextMain}" FontSize="15" FontAttributes="Bold" />
-                                    <Label Text="{Binding EntriesSummary}" TextColor="{StaticResource TextDim}" FontSize="11" />
-                                </VerticalStackLayout>
+                    <!-- Live Preview Card -->
+                    <Border BackgroundColor="{StaticResource BgBase}"
+                            StrokeShape="RoundRectangle 16"
+                            Stroke="{StaticResource Line}"
+                            StrokeThickness="1"
+                            Padding="12,10">
+                        <Grid ColumnDefinitions="42,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                            <Border x:Name="PreviewIconBorder"
+                                    Grid.Column="0"
+                                    WidthRequest="42"
+                                    HeightRequest="42"
+                                    StrokeShape="RoundRectangle 12"
+                                    BackgroundColor="#EFF6FF"
+                                    StrokeThickness="0">
+                                <Label x:Name="LblPreviewIcon"
+                                       Text="&#xf02b;"
+                                       FontFamily="FontAwesomeSolid"
+                                       FontSize="17"
+                                       TextColor="#2563EB"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                <Label Text="LIVE PREVIEW"
+                                       FontSize="9"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource TextDim}"
+                                       CharacterSpacing="0.8" />
+                                <Label x:Name="LblPreviewName"
+                                       Text="New Category"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource TextMain}"
+                                       LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                            <Border x:Name="PreviewBadgeBorder"
+                                    Grid.Column="2"
+                                    BackgroundColor="#FFF1F2"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="9,4"
+                                    StrokeThickness="0"
+                                    VerticalOptions="Center">
+                                <Label x:Name="LblPreviewType"
+                                       Text="EXPENSE"
+                                       FontSize="10"
+                                       FontAttributes="Bold"
+                                       TextColor="#E11D48" />
+                            </Border>
+                        </Grid>
+                    </Border>
 
-                                <VerticalStackLayout Grid.Column="2" HorizontalOptions="End" VerticalOptions="Center" Spacing="3">
-                                    <Label Text="{Binding FormattedTotal}" TextColor="{StaticResource TextMain}" FontAttributes="Bold" FontSize="14" HorizontalOptions="End" />
-                                    <Border BackgroundColor="{Binding BadgeBgColor}" StrokeShape="RoundRectangle 8" Padding="7,2" HorizontalOptions="End" StrokeThickness="0">
-                                        <Label Text="{Binding Type}" TextColor="{Binding BadgeColor}" FontSize="10" FontAttributes="Bold" TextTransform="Uppercase" />
-                                    </Border>
-                                </VerticalStackLayout>
-
-                                <Button Grid.Column="3" Text="🗑" BackgroundColor="Transparent" TextColor="{StaticResource Negative}"
-                                        FontSize="15" Padding="4,0" HeightRequest="34" VerticalOptions="Center"
-                                        Clicked="OnDeleteCategoryClicked" CommandParameter="{Binding .}" />
+                    <!-- Category Type Segmented Toggle -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Category Type" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
+                        <Border BackgroundColor="{StaticResource Surface}"
+                                StrokeShape="RoundRectangle 13"
+                                Stroke="{StaticResource Line}"
+                                StrokeThickness="1"
+                                Padding="4">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                                <Button Grid.Column="0"
+                                        x:Name="BtnPopupTypeExpense"
+                                        Text="Expense"
+                                        BackgroundColor="{StaticResource Negative}"
+                                        TextColor="White"
+                                        FontAttributes="Bold"
+                                        CornerRadius="10"
+                                        HeightRequest="40"
+                                        MinimumHeightRequest="40"
+                                        Padding="0"
+                                        Clicked="OnPopupTypeExpenseClicked" />
+                                <Button Grid.Column="1"
+                                        x:Name="BtnPopupTypeIncome"
+                                        Text="Income"
+                                        BackgroundColor="Transparent"
+                                        TextColor="{StaticResource TextSub}"
+                                        FontAttributes="None"
+                                        CornerRadius="10"
+                                        HeightRequest="40"
+                                        MinimumHeightRequest="40"
+                                        Padding="0"
+                                        Clicked="OnPopupTypeIncomeClicked" />
                             </Grid>
                         </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-        </RefreshView>
+                    </VerticalStackLayout>
 
+                    <!-- Category Name Input -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Category Name *" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
+                        <Border BackgroundColor="{StaticResource Surface}"
+                                StrokeShape="RoundRectangle 13"
+                                Stroke="{StaticResource Line}"
+                                StrokeThickness="1"
+                                Padding="12,2">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" VerticalOptions="Center">
+                                <Label Grid.Column="0"
+                                       Text="&#xf02b;"
+                                       FontFamily="FontAwesomeSolid"
+                                       FontSize="14"
+                                       TextColor="{StaticResource AccentPrimary}"
+                                       VerticalOptions="Center" />
+                                <Entry Grid.Column="1"
+                                       x:Name="TxtNewCategoryName"
+                                       Placeholder="e.g. Groceries, Rent, Freelance"
+                                       TextColor="{StaticResource TextMain}"
+                                       PlaceholderColor="{StaticResource TextDim}"
+                                       TextChanged="OnNewCategoryNameChanged"
+                                       Completed="OnPopupEntryCompleted" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Quick Suggestion Chips -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Quick Suggestions" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource TextDim}" />
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                            <HorizontalStackLayout Spacing="6">
+                                <Button Text="Groceries" FontSize="11" FontAttributes="Bold" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource TextSub}" CornerRadius="14" HeightRequest="30" MinimumHeightRequest="30" Padding="12,0" Clicked="OnSuggestionChipClicked" CommandParameter="Groceries|expense" />
+                                <Button Text="Food &amp; Dining" FontSize="11" FontAttributes="Bold" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource TextSub}" CornerRadius="14" HeightRequest="30" MinimumHeightRequest="30" Padding="12,0" Clicked="OnSuggestionChipClicked" CommandParameter="Food &amp; Dining|expense" />
+                                <Button Text="Transport" FontSize="11" FontAttributes="Bold" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource TextSub}" CornerRadius="14" HeightRequest="30" MinimumHeightRequest="30" Padding="12,0" Clicked="OnSuggestionChipClicked" CommandParameter="Transport|expense" />
+                                <Button Text="Bills" FontSize="11" FontAttributes="Bold" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource TextSub}" CornerRadius="14" HeightRequest="30" MinimumHeightRequest="30" Padding="12,0" Clicked="OnSuggestionChipClicked" CommandParameter="Bills|expense" />
+                                <Button Text="Shopping" FontSize="11" FontAttributes="Bold" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource TextSub}" CornerRadius="14" HeightRequest="30" MinimumHeightRequest="30" Padding="12,0" Clicked="OnSuggestionChipClicked" CommandParameter="Shopping|expense" />
+                                <Button Text="Health" FontSize="11" FontAttributes="Bold" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource TextSub}" CornerRadius="14" HeightRequest="30" MinimumHeightRequest="30" Padding="12,0" Clicked="OnSuggestionChipClicked" CommandParameter="Health|expense" />
+                                <Button Text="Salary" FontSize="11" FontAttributes="Bold" BackgroundColor="{StaticResource PositiveSoft}" TextColor="{StaticResource Positive}" CornerRadius="14" HeightRequest="30" MinimumHeightRequest="30" Padding="12,0" Clicked="OnSuggestionChipClicked" CommandParameter="Salary|income" />
+                                <Button Text="Freelance" FontSize="11" FontAttributes="Bold" BackgroundColor="{StaticResource PositiveSoft}" TextColor="{StaticResource Positive}" CornerRadius="14" HeightRequest="30" MinimumHeightRequest="30" Padding="12,0" Clicked="OnSuggestionChipClicked" CommandParameter="Freelance|income" />
+                            </HorizontalStackLayout>
+                        </ScrollView>
+                    </VerticalStackLayout>
+
+                    <!-- Popup Error Message -->
+                    <Label x:Name="LblPopupError"
+                           TextColor="{StaticResource Negative}"
+                           FontSize="12"
+                           FontAttributes="Bold"
+                           IsVisible="False"
+                           HorizontalTextAlignment="Center" />
+
+                    <!-- Popup Footer Buttons -->
+                    <Grid ColumnDefinitions="*,1.4*" ColumnSpacing="10" Margin="0,4,0,0">
+                        <Button Grid.Column="0"
+                                Text="Cancel"
+                                BackgroundColor="{StaticResource Surface}"
+                                TextColor="{StaticResource TextSub}"
+                                FontAttributes="Bold"
+                                CornerRadius="13"
+                                HeightRequest="46"
+                                Clicked="OnCloseAddPopupClicked" />
+                        <Button Grid.Column="1"
+                                x:Name="BtnSaveCategory"
+                                Text="Save Category"
+                                BackgroundColor="{StaticResource AccentPrimary}"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                CornerRadius="13"
+                                HeightRequest="46"
+                                Clicked="OnSaveCategoryClicked" />
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
     </Grid>
 
 </ContentPage>

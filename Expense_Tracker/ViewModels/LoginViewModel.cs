@@ -61,6 +61,8 @@ public class LoginViewModel : BaseViewModel
             {
                 OnPropertyChanged(nameof(IsSignInMode));
                 OnPropertyChanged(nameof(SubmitButtonText));
+                OnPropertyChanged(nameof(LoadingTitle));
+                OnPropertyChanged(nameof(LoadingSubtitle));
                 OnPropertyChanged(nameof(TabSignInBgColor));
                 OnPropertyChanged(nameof(TabSignInTextColor));
                 OnPropertyChanged(nameof(TabRegisterBgColor));
@@ -87,6 +89,12 @@ public class LoginViewModel : BaseViewModel
     public string PasswordToggleIcon => IsPasswordHidden ? "\uf06e" : "\uf070";
 
     public string SubmitButtonText => IsRegisterMode ? "Create Account" : "Sign In to Dashboard";
+
+    public string LoadingTitle => IsRegisterMode ? "Creating Account..." : "Signing In...";
+
+    public string LoadingSubtitle => IsRegisterMode
+        ? "Setting up your finance workspace..."
+        : "Please wait while we verify your account...";
 
     public string ErrorMessage
     {
@@ -131,7 +139,6 @@ public class LoginViewModel : BaseViewModel
 
     private async Task ExecuteSubmitAsync()
     {
-        await Task.CompletedTask;
         if (IsBusy) return;
 
         var email = Email.Trim();
@@ -165,6 +172,7 @@ public class LoginViewModel : BaseViewModel
                     Password = password
                 };
 
+                await Task.Delay(400);
                 NavigateToApp();
                 //var res = await _apiService.RegisterAsync(req);
                 //if (res != null && res.Success && res.Data != null)
@@ -179,7 +187,7 @@ public class LoginViewModel : BaseViewModel
             }
             else
             {
-
+                await Task.Delay(400);
                 NavigateToApp();
                 //var req = new LoginRequest
                 //{

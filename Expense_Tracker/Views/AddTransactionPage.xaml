@@ -1,146 +1,487 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:Expense_Tracker.Views"
              x:Class="Expense_Tracker.Views.AddTransactionPage"
              Title="Record Transaction"
              BackgroundColor="{StaticResource BgBase}">
 
-    <ScrollView>
-        <VerticalStackLayout Spacing="16" Padding="18">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Spacing="16" Padding="18">
 
-            <!-- Type Toggle -->
-            <Border BackgroundColor="{StaticResource SurfaceCard}" StrokeShape="RoundRectangle 14" Stroke="{StaticResource Line}" Padding="4">
-                <Grid ColumnDefinitions="*,*">
-                    <Button x:Name="BtnTypeExpense" Text="↑ Expense"
-                            Grid.Column="0"
-                            BackgroundColor="{StaticResource Negative}"
-                            TextColor="White"
-                            FontAttributes="Bold"
-                            CornerRadius="10"
-                            HeightRequest="42"
-                            Clicked="OnTypeExpenseClicked" />
-                    <Button x:Name="BtnTypeIncome" Text="↓ Income"
-                            Grid.Column="1"
-                            BackgroundColor="Transparent"
-                            TextColor="{StaticResource TextSub}"
-                            FontAttributes="Bold"
-                            CornerRadius="10"
-                            HeightRequest="42"
-                            Clicked="OnTypeIncomeClicked" />
-                </Grid>
-            </Border>
+                <!-- Type Toggle (FontAwesome Icons + Text, No Arrows) -->
+                <Border BackgroundColor="{StaticResource SurfaceCard}" StrokeShape="RoundRectangle 14" Stroke="{StaticResource Line}" Padding="4">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                        <Border x:Name="BtnTypeExpense"
+                                Grid.Column="0"
+                                BackgroundColor="{StaticResource Negative}"
+                                StrokeShape="RoundRectangle 10"
+                                StrokeThickness="0"
+                                HeightRequest="42">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnTypeExpenseTapped" />
+                            </Border.GestureRecognizers>
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label x:Name="LblTypeExpenseIcon"
+                                       Text="&#xf0aa;"
+                                       FontFamily="FontAwesomeSolid"
+                                       FontSize="15"
+                                       TextColor="White"
+                                       VerticalOptions="Center" />
+                                <Label x:Name="LblTypeExpenseText"
+                                       Text="Expense"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="White"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
 
-            <!-- Amount Hero Card (Midnight Navy) -->
-            <Border BackgroundColor="{StaticResource HeroBg}" StrokeShape="RoundRectangle 22" Stroke="{StaticResource HeroBorder}" Padding="20,18">
-                <VerticalStackLayout Spacing="8" HorizontalOptions="Fill">
-                    <Label Text="ENTER AMOUNT" FontSize="11" FontAttributes="Bold" TextColor="#93C5FD" CharacterSpacing="1" HorizontalOptions="Center" />
-                    
-                    <Grid ColumnDefinitions="Auto,*" HorizontalOptions="Center" VerticalOptions="Center">
-                        <Label Text="₹" FontSize="32" FontAttributes="Bold" TextColor="#CBD5E1" VerticalOptions="Center" Margin="0,0,6,0" />
-                        <Entry Grid.Column="1" x:Name="TxtAmount" Placeholder="0" Keyboard="Numeric"
-                               TextColor="White" PlaceholderColor="#64748B" FontSize="36" FontAttributes="Bold"
-                               VerticalOptions="Center" WidthRequest="180" HorizontalTextAlignment="Start" />
+                        <Border x:Name="BtnTypeIncome"
+                                Grid.Column="1"
+                                BackgroundColor="Transparent"
+                                StrokeShape="RoundRectangle 10"
+                                StrokeThickness="0"
+                                HeightRequest="42">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnTypeIncomeTapped" />
+                            </Border.GestureRecognizers>
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label x:Name="LblTypeIncomeIcon"
+                                       Text="&#xf0ab;"
+                                       FontFamily="FontAwesomeSolid"
+                                       FontSize="15"
+                                       TextColor="{StaticResource TextSub}"
+                                       VerticalOptions="Center" />
+                                <Label x:Name="LblTypeIncomeText"
+                                       Text="Income"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource TextSub}"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Amount Hero Card (Midnight Navy) -->
+                <Border BackgroundColor="{StaticResource HeroBg}" StrokeShape="RoundRectangle 22" Stroke="{StaticResource HeroBorder}" Padding="20,18">
+                    <VerticalStackLayout Spacing="8" HorizontalOptions="Fill">
+                        <Label Text="ENTER AMOUNT" FontSize="11" FontAttributes="Bold" TextColor="#93C5FD" CharacterSpacing="1" HorizontalOptions="Center" />
+                        
+                        <Grid ColumnDefinitions="Auto,*" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label Text="₹" FontSize="32" FontAttributes="Bold" TextColor="#CBD5E1" VerticalOptions="Center" Margin="0,0,6,0" />
+                            <Entry Grid.Column="1" x:Name="TxtAmount" Placeholder="0" Keyboard="Numeric"
+                                   TextColor="White" PlaceholderColor="#64748B" FontSize="36" FontAttributes="Bold"
+                                   VerticalOptions="Center" WidthRequest="180" HorizontalTextAlignment="Start" />
+                        </Grid>
+
+                        <!-- Quick Amount Chips -->
+                        <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" Margin="0,6,0,0">
+                            <Button Text="+100" FontSize="12" FontAttributes="Bold" BackgroundColor="#1E293B" TextColor="#E2E8F0"
+                                    CornerRadius="14" HeightRequest="32" Padding="12,0" Clicked="OnQuickAmountClicked" CommandParameter="100" />
+                            <Button Text="+500" FontSize="12" FontAttributes="Bold" BackgroundColor="#1E293B" TextColor="#E2E8F0"
+                                    CornerRadius="14" HeightRequest="32" Padding="12,0" Clicked="OnQuickAmountClicked" CommandParameter="500" />
+                            <Button Text="+1,000" FontSize="12" FontAttributes="Bold" BackgroundColor="#1E293B" TextColor="#E2E8F0"
+                                    CornerRadius="14" HeightRequest="32" Padding="12,0" Clicked="OnQuickAmountClicked" CommandParameter="1000" />
+                            <Button Text="+5,000" FontSize="12" FontAttributes="Bold" BackgroundColor="#1E293B" TextColor="#E2E8F0"
+                                    CornerRadius="14" HeightRequest="32" Padding="12,0" Clicked="OnQuickAmountClicked" CommandParameter="5000" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Details Card -->
+                <Border BackgroundColor="{StaticResource SurfaceCard}" StrokeShape="RoundRectangle 18" Stroke="{StaticResource Line}" Padding="16">
+                    <VerticalStackLayout Spacing="14">
+                        <!-- Title Field -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Title / Description *" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
+                            <Border BackgroundColor="{StaticResource Surface}" StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" Padding="12,2">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Label Grid.Column="0" Text="✏️" FontSize="14" VerticalOptions="Center" Margin="0,0,8,0" />
+                                    <Entry Grid.Column="1" x:Name="TxtTitle" Placeholder="e.g. Salary, Groceries, Coffee" TextColor="{StaticResource TextMain}" PlaceholderColor="{StaticResource TextDim}" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Date Field -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Date *" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
+                            <Border BackgroundColor="{StaticResource Surface}" StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" Padding="12,2">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Label Grid.Column="0" Text="📅" FontSize="14" VerticalOptions="Center" Margin="0,0,8,0" />
+                                    <DatePicker Grid.Column="1" x:Name="PickerDate" TextColor="{StaticResource TextMain}" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Category Selector Field (Opens Modern Category Popup) -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Category *" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
+                            <Border x:Name="CategorySelectorBox"
+                                    BackgroundColor="{StaticResource Surface}"
+                                    StrokeShape="RoundRectangle 13"
+                                    Stroke="{StaticResource Line}"
+                                    StrokeThickness="1"
+                                    Padding="10,8">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnOpenCategoryPopupTapped" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="38,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                                    <Border x:Name="SelectedCatIconBorder"
+                                            Grid.Column="0"
+                                            WidthRequest="38"
+                                            HeightRequest="38"
+                                            StrokeShape="RoundRectangle 11"
+                                            BackgroundColor="{StaticResource AccentSoft}"
+                                            StrokeThickness="0"
+                                            VerticalOptions="Center">
+                                        <Label x:Name="LblSelectedCatIcon"
+                                               Text="&#xf02c;"
+                                               FontFamily="FontAwesomeSolid"
+                                               FontSize="15"
+                                               TextColor="{StaticResource AccentPrimary}"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                        <Label x:Name="LblSelectedCategory"
+                                               Text="Select category"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource TextDim}"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label x:Name="LblSelectedCategorySub"
+                                               Text="Tap to choose expense category"
+                                               FontSize="11"
+                                               TextColor="{StaticResource TextDim}" />
+                                    </VerticalStackLayout>
+
+                                    <Border Grid.Column="2"
+                                            WidthRequest="30"
+                                            HeightRequest="30"
+                                            StrokeShape="RoundRectangle 9"
+                                            BackgroundColor="{StaticResource SurfaceCard}"
+                                            Stroke="{StaticResource Line}"
+                                            StrokeThickness="1"
+                                            VerticalOptions="Center">
+                                        <Label Text="&#xf078;"
+                                               FontFamily="FontAwesomeSolid"
+                                               FontSize="11"
+                                               TextColor="{StaticResource TextSub}"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Payment Method Field -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Payment Method" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
+                            <Border BackgroundColor="{StaticResource Surface}" StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" Padding="12,2">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Label Grid.Column="0" Text="📱" FontSize="14" VerticalOptions="Center" Margin="0,0,8,0" />
+                                    <Picker Grid.Column="1" x:Name="PickerPayment" TextColor="{StaticResource TextMain}" TitleColor="{StaticResource TextDim}">
+                                        <Picker.ItemsSource>
+                                            <x:Array Type="{x:Type x:String}">
+                                                <x:String>UPI</x:String>
+                                                <x:String>Credit Card</x:String>
+                                                <x:String>Debit Card</x:String>
+                                                <x:String>Bank Transfer</x:String>
+                                                <x:String>Cash</x:String>
+                                                <x:String>Other</x:String>
+                                            </x:Array>
+                                        </Picker.ItemsSource>
+                                    </Picker>
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Notes Field -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Notes (Optional)" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
+                            <Border BackgroundColor="{StaticResource Surface}" StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" Padding="12,4">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Label Grid.Column="0" Text="📝" FontSize="14" VerticalOptions="Start" Margin="0,8,8,0" />
+                                    <Editor Grid.Column="1" x:Name="TxtNotes" Placeholder="Optional reference notes..." HeightRequest="70" TextColor="{StaticResource TextMain}" PlaceholderColor="{StaticResource TextDim}" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Action Buttons -->
+                <VerticalStackLayout Spacing="10" Margin="0,4,0,16">
+                    <Button x:Name="BtnSave" Text="Save Record"
+                            BackgroundColor="{StaticResource AccentPrimary}" TextColor="White"
+                            FontAttributes="Bold" CornerRadius="14" HeightRequest="50"
+                            Clicked="OnSaveClicked" />
+                    <Button Text="Cancel"
+                            BackgroundColor="{StaticResource SurfaceCard}" TextColor="{StaticResource TextMain}"
+                            BorderColor="{StaticResource Line}" BorderWidth="1"
+                            FontAttributes="Bold" CornerRadius="14" HeightRequest="46"
+                            Clicked="OnCancelClicked" />
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Select Category Popup Modal Overlay -->
+        <Grid x:Name="CategoryPopupOverlay"
+              IsVisible="False"
+              Opacity="0"
+              BackgroundColor="#730F172A"
+              InputTransparent="False">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnCategoryBackdropTapped" />
+            </Grid.GestureRecognizers>
+
+            <Border x:Name="CategoryPopupCard"
+                    BackgroundColor="{StaticResource SurfaceCard}"
+                    StrokeShape="RoundRectangle 26"
+                    Stroke="{StaticResource Line}"
+                    StrokeThickness="1"
+                    Padding="20"
+                    Margin="16,28"
+                    MaximumWidthRequest="420"
+                    MaximumHeightRequest="560"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Center">
+                <Border.Shadow>
+                    <Shadow Brush="#0F172A" Offset="0,16" Radius="28" Opacity="0.24" />
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer />
+                </Border.GestureRecognizers>
+
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="14">
+
+                    <!-- Popup Header -->
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                        <Border Grid.Column="0"
+                                WidthRequest="42"
+                                HeightRequest="42"
+                                StrokeShape="RoundRectangle 13"
+                                BackgroundColor="{StaticResource AccentSoft}"
+                                Stroke="{StaticResource AccentBorder}"
+                                StrokeThickness="1">
+                            <Label Text="&#xf02c;"
+                                   FontFamily="FontAwesomeSolid"
+                                   FontSize="17"
+                                   TextColor="{StaticResource AccentPrimary}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                            <Label Text="Select Category"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource TextMain}" />
+                            <Label x:Name="LblCatPopupSubtitle"
+                                   Text="Expense categories"
+                                   FontSize="11"
+                                   TextColor="{StaticResource TextDim}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="2"
+                                Text="&#xf00d;"
+                                FontFamily="FontAwesomeSolid"
+                                FontSize="14"
+                                TextColor="{StaticResource TextSub}"
+                                BackgroundColor="{StaticResource Surface}"
+                                CornerRadius="10"
+                                WidthRequest="36"
+                                HeightRequest="36"
+                                MinimumWidthRequest="36"
+                                MinimumHeightRequest="36"
+                                Padding="0"
+                                Clicked="OnCloseCategoryPopupClicked" />
                     </Grid>
 
-                    <!-- Quick Amount Chips -->
-                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" Margin="0,6,0,0">
-                        <Button Text="+100" FontSize="12" FontAttributes="Bold" BackgroundColor="#1E293B" TextColor="#E2E8F0"
-                                CornerRadius="14" HeightRequest="32" Padding="12,0" Clicked="OnQuickAmountClicked" CommandParameter="100" />
-                        <Button Text="+500" FontSize="12" FontAttributes="Bold" BackgroundColor="#1E293B" TextColor="#E2E8F0"
-                                CornerRadius="14" HeightRequest="32" Padding="12,0" Clicked="OnQuickAmountClicked" CommandParameter="500" />
-                        <Button Text="+1,000" FontSize="12" FontAttributes="Bold" BackgroundColor="#1E293B" TextColor="#E2E8F0"
-                                CornerRadius="14" HeightRequest="32" Padding="12,0" Clicked="OnQuickAmountClicked" CommandParameter="1000" />
-                        <Button Text="+5,000" FontSize="12" FontAttributes="Bold" BackgroundColor="#1E293B" TextColor="#E2E8F0"
-                                CornerRadius="14" HeightRequest="32" Padding="12,0" Clicked="OnQuickAmountClicked" CommandParameter="5000" />
-                    </HorizontalStackLayout>
-                </VerticalStackLayout>
+                    <!-- Popup Search Bar -->
+                    <Border Grid.Row="1"
+                            BackgroundColor="{StaticResource Surface}"
+                            StrokeShape="RoundRectangle 13"
+                            Stroke="{StaticResource Line}"
+                            StrokeThickness="1"
+                            Padding="12,2,6,2">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                            <Label Grid.Column="0"
+                                   Text="&#xf002;"
+                                   FontFamily="FontAwesomeSolid"
+                                   FontSize="13"
+                                   TextColor="{StaticResource TextDim}"
+                                   VerticalOptions="Center" />
+                            <Entry Grid.Column="1"
+                                   x:Name="TxtCatPopupSearch"
+                                   Placeholder="Search category..."
+                                   TextColor="{StaticResource TextMain}"
+                                   PlaceholderColor="{StaticResource TextDim}"
+                                   FontSize="13"
+                                   TextChanged="OnCatPopupSearchChanged" />
+                            <Button Grid.Column="2"
+                                    x:Name="BtnClearCatSearch"
+                                    Text="&#xf00d;"
+                                    FontFamily="FontAwesomeSolid"
+                                    FontSize="12"
+                                    TextColor="{StaticResource TextDim}"
+                                    BackgroundColor="Transparent"
+                                    BorderWidth="0"
+                                    WidthRequest="32"
+                                    HeightRequest="32"
+                                    MinimumWidthRequest="32"
+                                    MinimumHeightRequest="32"
+                                    Padding="0"
+                                    IsVisible="False"
+                                    Clicked="OnClearCatPopupSearchClicked" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 2-Column Category Grid -->
+                    <CollectionView Grid.Row="2"
+                                    x:Name="CvCategoryOptions"
+                                    HeightRequest="270">
+                        <CollectionView.ItemsLayout>
+                            <GridItemsLayout Orientation="Vertical"
+                                             Span="2"
+                                             HorizontalItemSpacing="10"
+                                             VerticalItemSpacing="10" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyViewTemplate>
+                            <DataTemplate>
+                                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8" Padding="20,36">
+                                    <Label Text="&#xf02c;"
+                                           FontFamily="FontAwesomeSolid"
+                                           FontSize="26"
+                                           TextColor="{StaticResource TextDim}"
+                                           HorizontalOptions="Center" />
+                                    <Label Text="No matching categories"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource TextMain}"
+                                           HorizontalOptions="Center" />
+                                    <Label Text="Tap Quick Add below to create one."
+                                           FontSize="11"
+                                           TextColor="{StaticResource TextDim}"
+                                           HorizontalOptions="Center" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </CollectionView.EmptyViewTemplate>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="views:CategoryChoice">
+                                <Border BackgroundColor="{Binding CardBg}"
+                                        Stroke="{Binding CardBorder}"
+                                        StrokeThickness="1.5"
+                                        StrokeShape="RoundRectangle 16"
+                                        Padding="11,10">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnCategoryTileTapped" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="38,*,Auto" ColumnSpacing="9" VerticalOptions="Center">
+                                        <Border Grid.Column="0"
+                                                WidthRequest="38"
+                                                HeightRequest="38"
+                                                StrokeShape="RoundRectangle 11"
+                                                BackgroundColor="{Binding IconTint}"
+                                                StrokeThickness="0">
+                                            <Label Text="{Binding FaIcon}"
+                                                   FontFamily="FontAwesomeSolid"
+                                                   FontSize="16"
+                                                   TextColor="{Binding IconAccentColor}"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Border>
+                                        <Label Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource TextMain}"
+                                               MaxLines="2"
+                                               LineBreakMode="TailTruncation"
+                                               VerticalOptions="Center" />
+                                        <Border Grid.Column="2"
+                                                WidthRequest="20"
+                                                HeightRequest="20"
+                                                StrokeShape="RoundRectangle 10"
+                                                BackgroundColor="{StaticResource AccentPrimary}"
+                                                StrokeThickness="0"
+                                                IsVisible="{Binding IsSelected}"
+                                                VerticalOptions="Center">
+                                            <Label Text="&#xf00c;"
+                                                   FontFamily="FontAwesomeSolid"
+                                                   FontSize="10"
+                                                   TextColor="White"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!-- Quick Add Category Footer -->
+                    <VerticalStackLayout Grid.Row="3" Spacing="8">
+                        <Border x:Name="BtnToggleQuickAddCat"
+                                BackgroundColor="{StaticResource AccentSoft}"
+                                Stroke="{StaticResource AccentBorder}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 13"
+                                HeightRequest="42">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnToggleQuickAddCatTapped" />
+                            </Border.GestureRecognizers>
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="&#xf067;"
+                                       FontFamily="FontAwesomeSolid"
+                                       FontSize="12"
+                                       TextColor="{StaticResource AccentPrimary}"
+                                       VerticalOptions="Center" />
+                                <Label Text="Create New Category"
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource AccentPrimary}"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+
+                        <!-- Expandable Inline Quick-Create Box -->
+                        <VerticalStackLayout x:Name="QuickAddCatPanel" IsVisible="False" Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Border Grid.Column="0"
+                                        BackgroundColor="{StaticResource Surface}"
+                                        StrokeShape="RoundRectangle 12"
+                                        Stroke="{StaticResource Line}"
+                                        Padding="10,2">
+                                    <Entry x:Name="TxtQuickCatName"
+                                           Placeholder="New category name..."
+                                           TextColor="{StaticResource TextMain}"
+                                           PlaceholderColor="{StaticResource TextDim}"
+                                           FontSize="13" />
+                                </Border>
+                                <Button Grid.Column="1"
+                                        x:Name="BtnQuickAddSave"
+                                        Text="Add"
+                                        BackgroundColor="{StaticResource AccentPrimary}"
+                                        TextColor="White"
+                                        FontAttributes="Bold"
+                                        CornerRadius="12"
+                                        HeightRequest="44"
+                                        Padding="16,0"
+                                        Clicked="OnQuickAddCatSaveClicked" />
+                            </Grid>
+                            <Label x:Name="LblQuickCatError"
+                                   TextColor="{StaticResource Negative}"
+                                   FontSize="11"
+                                   IsVisible="False" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                </Grid>
             </Border>
-
-            <!-- Details Card -->
-            <Border BackgroundColor="{StaticResource SurfaceCard}" StrokeShape="RoundRectangle 18" Stroke="{StaticResource Line}" Padding="16">
-                <VerticalStackLayout Spacing="14">
-                    <!-- Title Field -->
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Title / Description *" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
-                        <Border BackgroundColor="{StaticResource Surface}" StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" Padding="12,2">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <Label Grid.Column="0" Text="✏️" FontSize="14" VerticalOptions="Center" Margin="0,0,8,0" />
-                                <Entry Grid.Column="1" x:Name="TxtTitle" Placeholder="e.g. Salary, Groceries, Coffee" TextColor="{StaticResource TextMain}" PlaceholderColor="{StaticResource TextDim}" />
-                            </Grid>
-                        </Border>
-                    </VerticalStackLayout>
-
-                    <!-- Date Field -->
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Date *" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
-                        <Border BackgroundColor="{StaticResource Surface}" StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" Padding="12,2">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <Label Grid.Column="0" Text="📅" FontSize="14" VerticalOptions="Center" Margin="0,0,8,0" />
-                                <DatePicker Grid.Column="1" x:Name="PickerDate" TextColor="{StaticResource TextMain}" />
-                            </Grid>
-                        </Border>
-                    </VerticalStackLayout>
-
-                    <!-- Category Field -->
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Category *" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
-                        <Border BackgroundColor="{StaticResource Surface}" StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" Padding="12,2">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <Label Grid.Column="0" Text="🏷️" FontSize="14" VerticalOptions="Center" Margin="0,0,8,0" />
-                                <Picker Grid.Column="1" x:Name="PickerCategory" Title="Select category" TextColor="{StaticResource TextMain}" TitleColor="{StaticResource TextDim}" />
-                            </Grid>
-                        </Border>
-                    </VerticalStackLayout>
-
-                    <!-- Payment Method Field -->
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Payment Method" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
-                        <Border BackgroundColor="{StaticResource Surface}" StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" Padding="12,2">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <Label Grid.Column="0" Text="📱" FontSize="14" VerticalOptions="Center" Margin="0,0,8,0" />
-                                <Picker Grid.Column="1" x:Name="PickerPayment" TextColor="{StaticResource TextMain}" TitleColor="{StaticResource TextDim}">
-                                    <Picker.ItemsSource>
-                                        <x:Array Type="{x:Type x:String}">
-                                            <x:String>UPI</x:String>
-                                            <x:String>Credit Card</x:String>
-                                            <x:String>Debit Card</x:String>
-                                            <x:String>Bank Transfer</x:String>
-                                            <x:String>Cash</x:String>
-                                            <x:String>Other</x:String>
-                                        </x:Array>
-                                    </Picker.ItemsSource>
-                                </Picker>
-                            </Grid>
-                        </Border>
-                    </VerticalStackLayout>
-
-                    <!-- Notes Field -->
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Notes (Optional)" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextSub}" />
-                        <Border BackgroundColor="{StaticResource Surface}" StrokeShape="RoundRectangle 12" Stroke="{StaticResource Line}" Padding="12,4">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <Label Grid.Column="0" Text="📝" FontSize="14" VerticalOptions="Start" Margin="0,8,8,0" />
-                                <Editor Grid.Column="1" x:Name="TxtNotes" Placeholder="Optional reference notes..." HeightRequest="70" TextColor="{StaticResource TextMain}" PlaceholderColor="{StaticResource TextDim}" />
-                            </Grid>
-                        </Border>
-                    </VerticalStackLayout>
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- Action Buttons -->
-            <VerticalStackLayout Spacing="10" Margin="0,4,0,16">
-                <Button x:Name="BtnSave" Text="Save Record"
-                        BackgroundColor="{StaticResource AccentPrimary}" TextColor="White"
-                        FontAttributes="Bold" CornerRadius="14" HeightRequest="50"
-                        Clicked="OnSaveClicked" />
-                <Button Text="Cancel"
-                        BackgroundColor="{StaticResource SurfaceCard}" TextColor="{StaticResource TextMain}"
-                        BorderColor="{StaticResource Line}" BorderWidth="1"
-                        FontAttributes="Bold" CornerRadius="14" HeightRequest="46"
-                        Clicked="OnCancelClicked" />
-            </VerticalStackLayout>
-
-        </VerticalStackLayout>
-    </ScrollView>
+        </Grid>
+    </Grid>
 
 </ContentPage>
